@@ -1,0 +1,21 @@
+//@version=6
+// QuantVerdict Lab — EP01 · Test #001: Golden Cross (50-200 SMA)
+// Exact TradingView reproduction of our 22-year S&P 500 & Nasdaq backtest
+// Methodology: Long-only vs Cash | Next-bar open fill | 0.05% one-way friction | Zero look-ahead
+// Educational quantitative research only — NOT financial advice.
+strategy("QVL #001 - Golden Cross (50-200 SMA)", overlay=true, initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.percent, commission_value=0.05,
+     process_orders_on_close=false)
+
+inWindow = time >= timestamp("2005-01-03T00:00:00") and time <= timestamp("2026-12-24T23:59:59")
+
+s50 = ta.sma(close, 50)
+s200 = ta.sma(close, 200)
+plot(s50, "SMA 50", color=color.new(#38bdf8, 0), linewidth=2)
+plot(s200, "SMA 200", color=color.new(#f5b942, 0), linewidth=2)
+if inWindow
+    if s50 > s200 and strategy.position_size == 0
+        strategy.entry("Long", strategy.long)
+    if s50 <= s200 and strategy.position_size > 0
+        strategy.close("Long")

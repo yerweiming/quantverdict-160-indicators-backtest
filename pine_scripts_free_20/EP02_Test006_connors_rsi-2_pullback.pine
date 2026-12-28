@@ -1,0 +1,22 @@
+//@version=6
+// QuantVerdict Lab — EP02 · Test #006: Connors RSI-2 Pullback
+// Exact TradingView reproduction of our 22-year S&P 500 & Nasdaq backtest
+// Methodology: Long-only vs Cash | Next-bar open fill | 0.05% one-way friction | Zero look-ahead
+// Educational quantitative research only — NOT financial advice.
+strategy("QVL #006 - Connors RSI-2 Pullback", overlay=false, initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.percent, commission_value=0.05,
+     process_orders_on_close=false)
+
+inWindow = time >= timestamp("2005-01-03T00:00:00") and time <= timestamp("2026-12-24T23:59:59")
+
+r2 = ta.rsi(close, 2)
+s200 = ta.sma(close, 200)
+s5 = ta.sma(close, 5)
+plot(r2, "RSI 2", color=#f5b942, linewidth=2)
+hline(10, "Extreme Panic", color=#26a69a)
+if inWindow
+    if close > s200 and r2 < 10 and strategy.position_size == 0
+        strategy.entry("Long", strategy.long)
+    if close > s5 and strategy.position_size > 0
+        strategy.close("Long")

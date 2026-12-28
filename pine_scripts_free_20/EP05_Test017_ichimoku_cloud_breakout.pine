@@ -1,0 +1,26 @@
+//@version=6
+// QuantVerdict Lab — EP05 · Test #017: Ichimoku Cloud Breakout
+// Exact TradingView reproduction of our 22-year S&P 500 & Nasdaq backtest
+// Methodology: Long-only vs Cash | Next-bar open fill | 0.05% one-way friction | Zero look-ahead
+// Educational quantitative research only — NOT financial advice.
+strategy("QVL #017 - Ichimoku Cloud Breakout", overlay=true, initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.percent, commission_value=0.05,
+     process_orders_on_close=false)
+
+inWindow = time >= timestamp("2005-01-03T00:00:00") and time <= timestamp("2026-12-24T23:59:59")
+
+tenkan = (ta.highest(high, 9) + ta.lowest(low, 9)) / 2
+kijun = (ta.highest(high, 26) + ta.lowest(low, 26)) / 2
+spanA = ((tenkan + kijun) / 2)[26]
+spanB = ((ta.highest(high, 52) + ta.lowest(low, 52)) / 2)[26]
+cTop = math.max(spanA, spanB)
+cBot = math.min(spanA, spanB)
+pA = plot(spanA, "Span A", color=#26a69a)
+pB = plot(spanB, "Span B", color=#ef5350)
+fill(pA, pB, color=spanA >= spanB ? color.new(#26a69a, 82) : color.new(#ef5350, 82))
+if inWindow
+    if close > cTop and tenkan > kijun and strategy.position_size == 0
+        strategy.entry("Long", strategy.long)
+    if (close < cBot or tenkan < kijun) and strategy.position_size > 0
+        strategy.close("Long")

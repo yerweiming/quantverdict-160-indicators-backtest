@@ -1,0 +1,21 @@
+//@version=6
+// QuantVerdict Lab — EP04 · Test #014: Bollinger Bands (20, 2SD) MR
+// Exact TradingView reproduction of our 22-year S&P 500 & Nasdaq backtest
+// Methodology: Long-only vs Cash | Next-bar open fill | 0.05% one-way friction | Zero look-ahead
+// Educational quantitative research only — NOT financial advice.
+strategy("QVL #014 - Bollinger Bands (20, 2SD) MR", overlay=true, initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.percent, commission_value=0.05,
+     process_orders_on_close=false)
+
+inWindow = time >= timestamp("2005-01-03T00:00:00") and time <= timestamp("2026-12-24T23:59:59")
+
+[mid, up, lo] = ta.bb(close, 20, 2.0)
+plot(up, "Upper", color=#ef5350)
+plot(mid, "Mid", color=#94a3b8)
+plot(lo, "Lower", color=#26a69a)
+if inWindow
+    if close < lo and strategy.position_size == 0
+        strategy.entry("Long", strategy.long)
+    if close > up and strategy.position_size > 0
+        strategy.close("Long")

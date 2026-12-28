@@ -1,0 +1,21 @@
+//@version=6
+// QuantVerdict Lab — EP05 · Test #020: Money Flow Index (MFI 14)
+// Exact TradingView reproduction of our 22-year S&P 500 & Nasdaq backtest
+// Methodology: Long-only vs Cash | Next-bar open fill | 0.05% one-way friction | Zero look-ahead
+// Educational quantitative research only — NOT financial advice.
+strategy("QVL #020 - Money Flow Index (MFI 14)", overlay=false, initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.percent, commission_value=0.05,
+     process_orders_on_close=false)
+
+inWindow = time >= timestamp("2005-01-03T00:00:00") and time <= timestamp("2026-12-24T23:59:59")
+
+mfi = ta.mfi(hlc3, 14)
+plot(mfi, "MFI 14", color=#a78bfa, linewidth=2)
+hline(80, "Overbought", color=#ef5350)
+hline(20, "Oversold", color=#26a69a)
+if inWindow
+    if mfi < 20 and strategy.position_size == 0
+        strategy.entry("Long", strategy.long)
+    if mfi > 80 and strategy.position_size > 0
+        strategy.close("Long")

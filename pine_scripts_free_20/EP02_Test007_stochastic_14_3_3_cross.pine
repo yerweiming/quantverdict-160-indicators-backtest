@@ -1,0 +1,23 @@
+//@version=6
+// QuantVerdict Lab — EP02 · Test #007: Stochastic (14,3,3) Cross
+// Exact TradingView reproduction of our 22-year S&P 500 & Nasdaq backtest
+// Methodology: Long-only vs Cash | Next-bar open fill | 0.05% one-way friction | Zero look-ahead
+// Educational quantitative research only — NOT financial advice.
+strategy("QVL #007 - Stochastic (14,3,3) Cross", overlay=false, initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.percent, commission_value=0.05,
+     process_orders_on_close=false)
+
+inWindow = time >= timestamp("2005-01-03T00:00:00") and time <= timestamp("2026-12-24T23:59:59")
+
+k = ta.sma(ta.stoch(close, high, low, 14), 3)
+d = ta.sma(k, 3)
+plot(k, "%K", color=#38bdf8, linewidth=2)
+plot(d, "%D", color=#f5b942, linewidth=2)
+hline(75, "Upper", color=#ef5350)
+hline(25, "Lower", color=#26a69a)
+if inWindow
+    if ta.crossover(k, d) and k < 25 and strategy.position_size == 0
+        strategy.entry("Long", strategy.long)
+    if ta.crossunder(k, d) and k > 75 and strategy.position_size > 0
+        strategy.close("Long")

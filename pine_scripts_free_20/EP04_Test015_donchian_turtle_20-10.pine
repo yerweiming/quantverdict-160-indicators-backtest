@@ -1,0 +1,21 @@
+//@version=6
+// QuantVerdict Lab — EP04 · Test #015: Donchian Turtle (20-10)
+// Exact TradingView reproduction of our 22-year S&P 500 & Nasdaq backtest
+// Methodology: Long-only vs Cash | Next-bar open fill | 0.05% one-way friction | Zero look-ahead
+// Educational quantitative research only — NOT financial advice.
+strategy("QVL #015 - Donchian Turtle (20-10)", overlay=true, initial_capital=10000,
+     default_qty_type=strategy.percent_of_equity, default_qty_value=100,
+     commission_type=strategy.commission.percent, commission_value=0.05,
+     process_orders_on_close=false)
+
+inWindow = time >= timestamp("2005-01-03T00:00:00") and time <= timestamp("2026-12-24T23:59:59")
+
+hi20 = ta.highest(high[1], 20)
+lo10 = ta.lowest(low[1], 10)
+plot(hi20, "20D High", color=#26a69a, linewidth=2)
+plot(lo10, "10D Low", color=#ef5350, linewidth=2)
+if inWindow
+    if close > hi20 and strategy.position_size == 0
+        strategy.entry("Long", strategy.long)
+    if close < lo10 and strategy.position_size > 0
+        strategy.close("Long")
